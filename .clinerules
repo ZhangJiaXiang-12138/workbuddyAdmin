@@ -1,0 +1,17 @@
+# Cline 项目规则（每次对话自动加载）
+
+本项目是 hunAdmin 多租户 SaaS 后台前端。
+
+开始任何工作前，先完整读取项目根目录的 `AGENTS.md` 并严格遵守，尤其是：
+- 接口契约：登录两步（resolve-tenant + login 带 X-Tenant-ID）、组织字段禁止传 null、密码 6~128、菜单严格等于套餐
+- 技术栈：只用 Element Plus，禁止手写原生 input/button/table；TS 开启 noUnusedLocals，未使用变量会构建失败
+- 编码规范：一次只改一个明确的点；关键逻辑写中文注释解释「为什么」
+
+本地模型工作流约定：
+- 一次只做一个明确任务，改完由用户审批 diff，不要连续自动改多个文件
+- 遇到权限、套餐、租户隔离相关逻辑，不确定就停下来问，不要自己拿主意
+- 不要修改 node_modules、dist、package-lock.json
+- 改完必须执行 `npm run build`，构建通过才算完成；失败如实报告
+- 用户确认后由用户执行 git commit / git push，你不要自行提交或推送
+
+本地模型配置：Ollama `qwen2.5-coder:7b-32k`，上下文 32768，API 地址 http://localhost:11434。

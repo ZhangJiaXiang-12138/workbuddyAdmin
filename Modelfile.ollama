@@ -1,0 +1,7 @@
+# Ollama 模型定义：给 qwen2.5-coder:7b 加大上下文到 32K
+# 用途：Cline 读整份前端代码时需要长上下文，Ollama 默认只有 4K，必须调大
+# 构建命令（在本文件所在目录执行）：
+#   ollama create qwen2.5-coder:7b-32k -f Modelfile.ollama
+# 验证：ollama list 里应出现 qwen2.5-coder:7b-32k
+FROM qwen2.5-coder:7b
+PARAMETER num_ctx 32768
