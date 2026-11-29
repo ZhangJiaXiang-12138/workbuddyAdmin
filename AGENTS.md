@@ -134,6 +134,14 @@ npm run build
 https://github.com/ZhangJiaXiang-12138/workbuddyAdmin.git
 ```
 
-注意：本机 git 走 WorkBuddy 代理会被 502 拦截；GitHub 连接器目前只有读权限，
-写操作被拒（403 Resource not accessible by integration）。在授权解决之前，
-先完成本地提交，推送待授权后补做。
+推送方式（已验证可用）：本机 git 直接走 WorkBuddy 代理会被 502 拦截，
+但用户自己的本地代理 `http://127.0.0.1:7897` 可用，已写入仓库本地配置
+（`http.proxy` / `https.proxy`），并设 `push.default=upstream`。
+所以正常提交后直接执行：
+
+```bash
+git push
+```
+
+即可推送到 `origin/main`（本地分支名 `master` 跟踪远端 `main`）。
+若 7897 代理没开，git 会连不上 GitHub，先启动代理软件再推。
