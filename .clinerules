@@ -14,4 +14,5 @@
 - 改完必须执行 `npm run build`，构建通过才算完成；失败如实报告
 - 用户确认后由用户执行 git commit / git push，你不要自行提交或推送
 
-本地模型配置：Ollama `qwen2.5-coder:7b-32k`，上下文 32768，API 地址 http://localhost:11434。
+本地模型配置：Ollama `qwen3.5:9b-32k`，上下文 32768，API 地址 http://localhost:11434。此模型工具调用正常，可直接读文件、改文件、跑命令。
+工具调用格式：必须用标准 function calling，不要把工具调用输出成裸 JSON 文本。

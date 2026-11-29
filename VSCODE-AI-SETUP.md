@@ -3,6 +3,7 @@
 适用机器：RTX 3060 12GB / Windows
 项目：`C:/Users/admin/Desktop/hunAdmin/frontend`
 状态：**Ollama / 模型 / VSCode / Cline 均已安装，Ollama 侧已配置完成（2026-11-29）**
+当前模型：**`qwen3.5:9b-32k`**（已验证工具调用正常，Cline 可真正读写文件）
 
 ---
 
@@ -11,16 +12,18 @@
 | 项 | 实际值 |
 |---|---|
 | Ollama | 0.40.19，安装路径 `C:\Users\admin\AppData\Local\Programs\Ollama\ollama.exe`，服务已在运行 |
-| 已装模型 | `qwen2.5-coder:7b`（4.7GB） |
-| 已建 32K 版本 | `qwen2.5-coder:7b-32k`（用 `Modelfile.ollama` 创建，推理已验证正常） |
+| 在用模型 | `qwen3.5:9b`（6.6GB，原生 256K 上下文） |
+| 已建 32K 版本 | `qwen3.5:9b-32k`（用 `Modelfile.ollama` 创建，32K 上下文，工具调用已实测正常） |
+| 旧模型（保留不用） | `qwen2.5-coder:7b` / `qwen2.5-coder:7b-32k` |
 | VSCode | 已安装，中文语言包已装 |
 | Cline | 4.1.28（`saoudrizwan.claude-dev`） |
 | 项目规则 | `.clinerules` 已建，Cline 每次对话自动读取，内含 `AGENTS.md` 契约要点 |
 | Git 推送 | 仓库本地已配 `http://127.0.0.1:7897` 代理，改完 `git commit` 后直接 `git push` |
 
-> 注：原方案推荐 `qwen3.5:9b`，你实际装的是 `qwen2.5-coder:7b`。7B 在 12GB 卡上更轻快，
-> 日常改代码够用；处理复杂跨文件任务如果吃力，再执行 `ollama pull qwen3.5:9b` 升级即可，
-> 不用重装任何工具。**现阶段仍然只需要 1 个模型。**
+> **为什么换掉 7B**：`qwen2.5-coder:7b` 在 Ollama 下有个已知 bug——它把工具调用输出成裸 JSON 文本，
+> 不带 `<tool_call>` 标签，Cline 无法执行（表现为"模型说要读文件，但什么都没做"）。
+> Cline 官方修复 PR #15734 截至 2026-11-29 仍未合并，4.1.28 不含该修复。
+> `qwen3.5:9b` 工具调用实测正常，**只用这 1 个模型**，旧的 7B 留着别用即可（想省磁盘可卸载）。
 
 ---
 
@@ -39,7 +42,7 @@ Cline 4.x 的 API 配置不在 VSCode 的 settings.json 里，必须在它自己
 3. 点 Cline 面板顶部的 **齿轮（Settings）**
 4. **API Provider** 选 `Ollama`
 5. **Base URL** 填 `http://localhost:11434`（默认就是）
-6. **Model** 下拉选 `qwen2.5-coder:7b-32k`（注意别选成 `nomic-embed-text`，那是嵌入模型不能聊天）
+6. **Model** 改成 `qwen3.5:9b-32k`（手动输入或下拉选；**别选成 `qwen2.5-coder:7b-32k` 或 `nomic-embed-text`**——前者有工具调用 bug，后者是嵌入模型不能聊天）
 7. **Context Window** 填 `32768`（必须和模型的 num_ctx 一致）
 8. 把 **Auto-approve**（自动批准）相关的开关全部关掉：读文件可以自动，改文件和执行命令必须每次问你
 9. 关掉设置面板，回到对话输入框
@@ -53,9 +56,9 @@ Cline 4.x 的 API 配置不在 VSCode 的 settings.json 里，必须在它自己
 ```
 
 能准确列出来 → 链路通了，可以开始干活。
-如果它还是说"无法访问文件"，先做两步排查：
-1. 确认 VSCode 标题/面包屑显示的是 `frontend` 而不是 `hunAdmin`；
-2. 在输入框打 `@`，从弹出的列表里手动选中 `src/api/tenant.ts` 再发送——这样文件内容会直接进上下文，不依赖工具调用。
+**成功的标志**：Cline 会显示一个工具调用卡片（写着 `read_files` 和文件路径），而不是一段 JSON 文本。
+如果它只输出一段 `{"name": ...}` 的 JSON 而没有执行，说明 Model 还选在旧的 7B——回设置改成 `qwen3.5:9b-32k`。
+如果提示"无法访问文件"，确认 VSCode 标题/面包屑显示的是 `frontend` 而不是 `hunAdmin`。
 
 ---
 
@@ -87,7 +90,8 @@ Cline 4.x 的 API 配置不在 VSCode 的 settings.json 里，必须在它自己
 - `.clinerules` 已自动加载项目契约，不用每次重复叮嘱；但复杂任务开头仍可补一句「先读 AGENTS.md」。
 - 它执行任何命令前都会问你，**看清楚再点批准**，尤其是带删除、reset、force 的命令。
 - 不要让它一次改 3 个以上文件，也不要让它碰权限/套餐/租户隔离逻辑——这些不确定就停下来问我。
-- 本地 7B 模型会犯错，这是正常的。架构决策和最终把关还是由我来做。
+- 本地 9B 模型仍会犯错，这是正常的。架构决策和最终把关还是由我来做。
+- `qwen3.5:9b` 默认开启 thinking（思考链），复杂任务会慢一些但更准；响应里看到思考过程是正常的。
 
 ---
 
@@ -110,7 +114,8 @@ git reset --hard HEAD~1
 # Ollama 运维
 ollama list                                  # 已装模型
 ollama ps                                    # 当前加载的模型和显存占用
-ollama run qwen2.5-coder:7b-32k              # 直接对话测试
+ollama run qwen3.5:9b-32k                    # 直接对话测试
+ollama rm qwen2.5-coder:7b                   # 旧模型不用了，可卸载省磁盘（可选）
 ```
 
 ---
