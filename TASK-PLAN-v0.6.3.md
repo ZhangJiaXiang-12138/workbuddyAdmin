@@ -205,14 +205,93 @@ v0.6.3 文档明确要求：**租户业务表单读取下拉选项应使用 `GET
 
 ---
 
+## 任务 0：修复菜单点击无反应（最高优先级，先做这个）
+
+### 现象
+
+平台管理员点「字典管理」「全系统操作日志」没反应（跳回工作台）；公司账号还有更多菜单点不动。
+
+### 根因（已查证，不要重新调查）
+
+后端数据库 `chat_admin.menus` 里所有菜单的 `route_path` 是**简短路径**，前端路由表还是**旧的长路径**，点击后匹配不到路由 → 落到 `/:pathMatch(.*)*` → 重定向回 `/`。
+
+数据库真实路径（权威，2026-11-29 查询结果）：
+
+| 菜单名 | 数据库 route_path | 前端当前 path | 是否匹配 |
+|---|---|---|---|
+| 工作台 | `/dashboard` | `dashboard` | ✅ |
+| 租户管理 | `/tenants` | `tenants` | ✅ |
+| 租户套餐 | `/package` | `package` | ✅ |
+| 菜单管理 | `/menus` | `menus` | ✅ |
+| 个人中心 | `/profile` | `profile` | ✅ |
+| **字典管理** | `/dictionaries` | `platform/dictionary` | ❌ |
+| **全系统操作日志** | `/platform-logs` | `platform/audit` | ❌ |
+| 公司信息 | `/company` | `tenant/profile` | ❌ |
+| 人员管理 | `/users` | `tenant/member` | ❌ |
+| 角色管理 | `/roles` | `tenant/role` | ❌ |
+| 部门管理 | `/departments` | `tenant/department` | ❌ |
+| 操作日志 | `/logs` | `tenant/audit` | ❌ |
+
+注意：`/account`、`/organization`、`/overview`、`/system` 是 directory（分组标题），不需要注册路由；
+`/profile/password` 是头像菜单入口，不在数据库菜单里，保持原样。
+
+### 改动文件 1：`src/router/index.ts`
+
+把 children 里这 7 个路由的 `path` 改成数据库真实值（`meta`、组件、name 全部不动）：
+
+| 原 path | 改成 |
+|---|---|
+| `tenant/profile` | `company` |
+| `tenant/member` | `users` |
+| `tenant/role` | `roles` |
+| `tenant/department` | `departments` |
+| `tenant/audit` | `logs` |
+| `platform/dictionary` | `dictionaries` |
+| `platform/audit` | `platform-logs` |
+
+保留 `platform/package → /package` 的重定向兼容规则。
+更新文件顶部注释里的示例路径（改成 `/dashboard`、`/users`、`/menus` 等真实值）。
+
+### 改动文件 2：`src/views/DashboardView.vue`
+
+这里所有 `hasMenuPath()` 和 `router.push()` 都用了旧路径，必须同步改，否则快捷按钮点了没反应：
+
+| 原路径 | 改成 |
+|---|---|
+| `/tenant/profile` | `/company` |
+| `/tenant/member` | `/users` |
+| `/tenant/role` | `/roles` |
+| `/tenant/department` | `/departments` |
+| `/tenant/audit` | `/logs` |
+| `/platform/dictionary` | `/dictionaries` |
+
+涉及位置：第 26、60、62、127、128、134、135、139、140、144、145、149、150、154、155 行（先 grep 确认）。
+
+### 不要做的事
+
+- 不要改数据库中的 route_path（前端适配后端，不是反过来）
+- 不要新增路由别名把旧路径也留着（保持干净；内部系统没有历史链接兼容需求）
+- 不要改 `stores/user.ts` 的 `hasMenuPath` / `homePath` 逻辑——它们已经正确读取数据库返回的 route_path，路径对齐后自动生效
+- 不要碰 `MainLayout.vue` 的 `ensureLandingPage`——同样是路径对齐后自动生效
+
+### 验收
+
+- `grep -rn "tenant/profile\|tenant/member\|tenant/role\|tenant/department\|tenant/audit\|platform/dictionary\|platform/audit" src/` 无残留（注释里说明历史原因的除外）
+- `npm run build` 通过
+- 重新登录（确保菜单数据刷新）后，逐个点击所有菜单都能进入对应页面，标题正确
+- 特别是「字典管理」「全系统操作日志」能打开
+
+---
+
 ## 执行顺序与提交
 
 | 顺序 | 任务 | 是否必须 | commit 建议 |
 |---|---|---|---|
+| 0 | **菜单路径对齐（当前最急）** | 必须（不改菜单点不动） | `fix: 对齐数据库菜单 route_path，修复菜单无法进入` |
 | 1 | 部门树结构 | 必须（不改会显示不出部门） | `fix: 适配 v0.6.3 部门接口树结构` |
 | 2 | 字典 by-code | 必须（不改查询会 404） | `fix: 适配 v0.6.3 字典 by-code 接口变更` |
 | 3 | 业务表单字典选项 | 条件执行 | `feat: 业务表单接入字典选项` |
 | 4 | 全量复核 | 必须（只读） | 不需要提交 |
 
 每个任务改完：跑 `npm run build` → 审 diff → 由用户提交推送。
-**不要一次改完 4 个任务再提交**，每完成一个就停一次。
+**不要一次改完所有任务再提交**，每完成一个就停一次。
