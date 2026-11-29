@@ -113,3 +113,27 @@ npm run build
 - 遇到权限、套餐、租户隔离相关逻辑，**不确定就停下来问，不要自己拿主意**
 - 不要修改 `node_modules`、`dist`、`package-lock.json`
 - 改完执行 `npm run build`，把结果如实报告
+- 本地 AI 工具用 VS Code + Cline + Ollama，详细配置见 `VSCODE-AI-SETUP.md`
+
+---
+
+## 8. Git 提交与同步规则（每次改完必须执行）
+
+**用户要求：每次改完都提交一次。** 顺序不可颠倒：
+
+1. `npm run build` 通过（不通过不算完成）
+2. `git status` 确认改动范围，只看本次该改的文件
+3. `git add` 只加相关文件，不要 `git add .` 一把梭
+4. `git commit -m "类型: 简短说明"`（类型用 `feat` / `fix` / `docs` / `chore` / `refactor`）
+5. 推送到 GitHub 仓库 `ZhangJiaXiang-12138/workbuddyAdmin` 的 `main` 分支
+6. 推送失败要如实报告，不要假装成功，也不要跳过提交
+
+当前远端地址：
+
+```bash
+https://github.com/ZhangJiaXiang-12138/workbuddyAdmin.git
+```
+
+注意：本机 git 走 WorkBuddy 代理会被 502 拦截；GitHub 连接器目前只有读权限，
+写操作被拒（403 Resource not accessible by integration）。在授权解决之前，
+先完成本地提交，推送待授权后补做。

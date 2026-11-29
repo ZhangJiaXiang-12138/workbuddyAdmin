@@ -1,5 +1,8 @@
 # 本地 AI 编码方案：WorkBuddy 决策 + 本地模型干活
 
+> **已更新（2026-11-29）：改用 VS Code + Cline 方案，请优先看 `VSCODE-AI-SETUP.md`。**
+> 本文是旧的 Aider 终端方案，保留作参考，不再作为默认工作流。
+
 适用机器：RTX 3060 12GB / 113GB 磁盘 / Windows
 实验对象：本目录（hunAdmin/frontend），已建好 git 基线和 AGENTS.md
 
