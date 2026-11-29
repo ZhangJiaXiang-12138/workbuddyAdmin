@@ -26,9 +26,15 @@
 
 ## 二、还差一步：Cline 里选模型（需要你点几下，约 1 分钟）
 
+> **最容易踩的坑：VSCode 的工作区根目录必须是 `C:/Users/admin/Desktop/hunAdmin/frontend`，不能是父目录 `hunAdmin`。**
+> 打开父目录时，Cline 的当前目录是 `hunAdmin`，它找不到根目录的 `AGENTS.md` 和 `.clinerules`，
+> 相对路径 `src/api/tenant.ts` 也会失效，模型就会回答"我无法访问项目文件"。
+> 验证方法：看编辑器顶部面包屑，第一个字必须是 `frontend`，不能是 `hunAdmin`。
+> 切换方法：`Ctrl+K` 再按 `Ctrl+O` → 选 `hunAdmin/frontend` 文件夹 → 重新打开 Cline 对话。
+
 Cline 4.x 的 API 配置不在 VSCode 的 settings.json 里，必须在它自己的设置面板点选，这一步没法替你做：
 
-1. 打开 VSCode，打开文件夹 `C:/Users/admin/Desktop/hunAdmin/frontend`
+1. 用 `Ctrl+K` `Ctrl+O` 打开**项目根目录** `C:/Users/admin/Desktop/hunAdmin/frontend`（不是父目录 `hunAdmin`）
 2. 左侧找到 Cline 图标（没看到就按 `Ctrl+Shift+P` 输入 `Cline: Open in New Tab`）
 3. 点 Cline 面板顶部的 **齿轮（Settings）**
 4. **API Provider** 选 `Ollama`
@@ -38,16 +44,18 @@ Cline 4.x 的 API 配置不在 VSCode 的 settings.json 里，必须在它自己
 8. 把 **Auto-approve**（自动批准）相关的开关全部关掉：读文件可以自动，改文件和执行命令必须每次问你
 9. 关掉设置面板，回到对话输入框
 
-配置完成后，在 Cline 输入框里发第一条测试消息：
+配置完成后，在 Cline 输入框里发第一条测试消息（**必须是具体任务，不要问"你能不能读文件"这类是非题——模型会直接聊天而不调用工具**）：
 
 ```text
+请读取 src/api/tenant.ts 文件，
+列出里面每个导出函数对应的后端接口路径（HTTP 方法和 URL）。
 只读分析，不要修改任何文件。
-请阅读 AGENTS.md 和 src/api/tenant.ts，
-列出每个函数对应后端哪个接口路径。
-只输出清单，不要动代码。
 ```
 
-能准确列出来 → 链路通了，可以开始干活。列错或答非所问 → 检查第 6、7 步。
+能准确列出来 → 链路通了，可以开始干活。
+如果它还是说"无法访问文件"，先做两步排查：
+1. 确认 VSCode 标题/面包屑显示的是 `frontend` 而不是 `hunAdmin`；
+2. 在输入框打 `@`，从弹出的列表里手动选中 `src/api/tenant.ts` 再发送——这样文件内容会直接进上下文，不依赖工具调用。
 
 ---
 
