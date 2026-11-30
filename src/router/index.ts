@@ -1,9 +1,10 @@
 /**
  * ============================================================
- * 路由配置（对齐后端 v0.4.0 菜单 route_path）
+ * 路由配置（对齐数据库 menus.route_path）
  * ------------------------------------------------------------
  * 路径与后端菜单树保持一致，例如：
- *   工作台 /dashboard、成员 /tenant/member、平台菜单 /platform/menu
+ *   工作台 /dashboard、人员 /users、角色 /roles、部门 /departments、
+ *   字典 /dictionaries、平台日志 /platform-logs、菜单管理 /menus
  * 这样后端 /auth/menus 返回的 route_path 能直接当路由用。
  *
  * 注意：侧边栏是"动态菜单"（从 /auth/menus 拉取），
@@ -49,32 +50,37 @@ const routes: RouteRecordRaw[] = [
       },
       /* ---------- 组织管理（租户） ---------- */
       {
-        path: 'tenant/profile',
+        // 数据库菜单 route_path = /company
+        path: 'company',
         name: 'TenantProfile',
         component: () => import('@/views/tenant/ProfileView.vue'),
         meta: { title: '公司信息', icon: 'OfficeBuilding', tenantOnly: true }
       },
       {
-        path: 'tenant/member',
+        // 数据库菜单 route_path = /users
+        path: 'users',
         name: 'TenantMembers',
         component: () => import('@/views/tenant/MemberView.vue'),
         meta: { title: '人员管理', icon: 'User', tenantOnly: true }
       },
       {
-        path: 'tenant/role',
+        // 数据库菜单 route_path = /roles
+        path: 'roles',
         name: 'TenantRoles',
         component: () => import('@/views/tenant/RoleView.vue'),
         meta: { title: '角色管理', icon: 'Key', tenantOnly: true }
       },
       {
-        path: 'tenant/department',
+        // 数据库菜单 route_path = /departments
+        path: 'departments',
         name: 'TenantDepartments',
         component: () => import('@/views/tenant/DepartmentView.vue'),
         meta: { title: '部门管理', icon: 'Grid', tenantOnly: true }
       },
       /* ---------- 系统管理 ---------- */
       {
-        path: 'tenant/audit',
+        // 数据库菜单 route_path = /logs
+        path: 'logs',
         name: 'TenantLogs',
         component: () => import('@/views/tenant/TenantLogView.vue'),
         meta: { title: '操作日志', icon: 'Tickets', tenantOnly: true }
@@ -106,13 +112,15 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '菜单管理', icon: 'Menu', platformOnly: true }
       },
       {
-        path: 'platform/dictionary',
+        // 数据库菜单 route_path = /dictionaries
+        path: 'dictionaries',
         name: 'PlatformDictionaries',
         component: () => import('@/views/platform/DictionaryView.vue'),
         meta: { title: '字典管理', icon: 'Collection', platformOnly: true }
       },
       {
-        path: 'platform/audit',
+        // 数据库菜单 route_path = /platform-logs
+        path: 'platform-logs',
         name: 'PlatformLogs',
         component: () => import('@/views/platform/PlatformLogView.vue'),
         meta: { title: '全系统操作日志', icon: 'Document', platformOnly: true }

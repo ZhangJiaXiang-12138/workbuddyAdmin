@@ -5,7 +5,7 @@
  * ------------------------------------------------------------
  * 两层结构：分类（Dictionary）+ 分类内的选项（DictionaryItem）。
  * 对应接口：/platform/dictionaries 及 /{id}/items 的增删改查，
- *           以及 v0.6.2 新增的 /platform/dictionaries/by-code/{code}/items。
+ *           以及 v0.6.3 的 /platform/dictionaries/by-code/items?code=xxx（code 可选）。
  * 注意：
  *   - 分类 code、选项 value 创建后不可改（编辑时禁用）
  *   - 分类下有选项 / 选项被使用时删除返回 409，建议改用停用
@@ -332,6 +332,8 @@ onMounted(loadList)
         返回该编码下全部字典项（含停用项），按排序升序；编码不存在时返回错误。
       </div>
       <el-table :data="byCodeItems" v-loading="byCodeLoading" border stripe size="small">
+        <!-- v0.6.3：每项新增所属分类编码 code（只读派生字段） -->
+        <el-table-column prop="code" label="所属分类" min-width="110" />
         <el-table-column prop="label" label="显示名称" min-width="110" />
         <el-table-column prop="value" label="值" min-width="110" />
         <el-table-column prop="sort_order" label="排序" width="70" />

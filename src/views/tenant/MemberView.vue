@@ -7,11 +7,12 @@
  *   GET   /api/v1-web/tenant/members            列表（分页）
  *   POST  /api/v1-web/tenant/members            新建成员
  *   PATCH /api/v1-web/tenant/members/{id}       修改（启停 / 角色 / 部门）
- *   GET   /api/v1-web/tenant/roles              角色下拉选项
- *   GET   /api/v1-web/tenant/departments        部门下拉选项
+ *   GET   /api/v1-web/tenant/roles/all          角色下拉选项（不分页）
+ *   GET   /api/v1-web/tenant/departments        部门下拉选项（完整树）
  *
  * 联动设计：新建成员时要选角色和部门，所以打开弹窗时
  * 并行拉取角色和部门列表，填充到下拉框里。
+ * v0.6.3：角色改调不分页接口；部门返回嵌套树，用 el-tree-select 展示层级。
  * ============================================================
  */
 import { ref, reactive, onMounted } from 'vue'
@@ -94,15 +95,15 @@ async function loadList() {
   }
 }
 
-/** 并行加载角色和部门（分页参数给大一点，一次性取全） */
+/** 并行加载角色和部门下拉（v0.6.3：角色用不分页接口，部门返回完整树） */
 async function loadOptions() {
   try {
     const [roles, departments] = await Promise.all([
-      tenantApi.listRoles({ page: 1, page_size: 100 }),
-      tenantApi.listDepartments({ page: 1, page_size: 100 })
+      tenantApi.listAllRoles(),
+      tenantApi.listDepartments()
     ])
-    roleOptions.value = roles.items
-    departmentOptions.value = departments.items
+    roleOptions.value = roles
+    departmentOptions.value = departments
   } catch {
     // 统一错误处理
   }
@@ -329,14 +330,17 @@ onMounted(() => {
           </div>
         </el-form-item>
         <el-form-item label="部门">
-          <el-select v-model="form.department_id" clearable placeholder="不选择则无部门" style="width: 100%">
-            <el-option
-              v-for="d in departmentOptions"
-              :key="d.id"
-              :label="d.name"
-              :value="d.id"
-            />
-          </el-select>
+          <!-- v0.6.3：部门是嵌套树，用 tree-select 才能选到子部门 -->
+          <el-tree-select
+            v-model="form.department_id"
+            :data="departmentOptions"
+            :props="{ label: 'name', value: 'id', children: 'children' }"
+            node-key="id"
+            check-strictly
+            clearable
+            placeholder="不选择则无部门"
+            style="width: 100%"
+          />
         </el-form-item>
         <el-form-item v-if="editingId" label="启用状态">
           <el-switch v-model="form.is_active" active-text="启用" inactive-text="禁用" />

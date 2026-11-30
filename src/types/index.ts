@@ -253,22 +253,22 @@ export interface PermissionOut {
 
 /* -------------------- 部门 -------------------- */
 
-/** 部门 GET /api/v1-web/tenant/departments */
+/**
+ * 部门树节点（v0.6.3：GET /tenant/departments 直接返回此结构，不分页）。
+ * 后端已组装好 children，前端无需再建树；叶子 children=[]，顶级 parent_id=null。
+ */
 export interface DepartmentOut {
   id: string
   name: string
   parent_id: string | null
+  /** 子节点；叶子为 [] */
+  children: DepartmentOut[]
 }
 
 /** 部门创建/全量更新 */
 export interface DepartmentInput {
   name: string
   parent_id?: string | null
-}
-
-/** 部门树节点（前端把后端扁平列表转换而来） */
-export interface DepartmentNode extends DepartmentOut {
-  children?: DepartmentNode[]
 }
 
 /* -------------------- 菜单 -------------------- */
@@ -378,6 +378,8 @@ export interface DictionaryInput {
 export interface DictionaryItemOut {
   id: string
   dictionary_id: string
+  /** v0.6.3 新增：所属分类编码（只读派生字段，创建/更新时不传） */
+  code: string
   label: string
   /** 分类内唯一，创建后不可改 */
   value: string

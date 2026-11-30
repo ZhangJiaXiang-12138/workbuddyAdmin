@@ -2,7 +2,7 @@
 /**
  * 工作台首页：展示当前登录账号与公司概况。
  * v0.4.0：平台管理员没有"当前公司"，只显示身份信息；
- * 公司账号额外拉 /tenant/profile 和权限数。
+ * 公司账号额外拉 /company 和权限数。
  */
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -23,7 +23,7 @@ onMounted(async () => {
 
   // v0.6.1：菜单严格等于套餐，未分配公司信息就不要请求，
   // 否则会弹出"当前角色没有此操作权限"的无意义提示。
-  const canReadProfile = userStore.hasMenuPath('/tenant/profile')
+  const canReadProfile = userStore.hasMenuPath('/company')
   try {
     const [p, perms] = await Promise.all([
       canReadProfile ? tenantApi.getTenantProfile() : Promise.resolve(null),
@@ -57,9 +57,9 @@ const identityLabel = () => userStore.userInfo?.identity || ''
           </p>
         </div>
         <el-button
-          v-if="!userStore.isPlatformAdmin && userStore.hasMenuPath('/tenant/member')"
+          v-if="!userStore.isPlatformAdmin && userStore.hasMenuPath('/users')"
           type="primary"
-          @click="router.push('/tenant/member')"
+          @click="router.push('/users')"
         >
           进入人员管理
         </el-button>
@@ -124,35 +124,35 @@ const identityLabel = () => userStore.userInfo?.identity || ''
               <el-icon><Menu /></el-icon><span>菜单管理</span>
             </el-button>
           </el-col>
-          <el-col v-if="userStore.hasMenuPath('/platform/dictionary')" :span="6">
-            <el-button class="quick-btn" @click="router.push('/platform/dictionary')">
+          <el-col v-if="userStore.hasMenuPath('/dictionaries')" :span="6">
+            <el-button class="quick-btn" @click="router.push('/dictionaries')">
               <el-icon><Collection /></el-icon><span>字典管理</span>
             </el-button>
           </el-col>
         </template>
         <template v-else>
-          <el-col v-if="userStore.hasMenuPath('/tenant/profile')" :span="6">
-            <el-button class="quick-btn" @click="router.push('/tenant/profile')">
+          <el-col v-if="userStore.hasMenuPath('/company')" :span="6">
+            <el-button class="quick-btn" @click="router.push('/company')">
               <el-icon><OfficeBuilding /></el-icon><span>公司信息</span>
             </el-button>
           </el-col>
-          <el-col v-if="userStore.hasMenuPath('/tenant/member')" :span="6">
-            <el-button class="quick-btn" @click="router.push('/tenant/member')">
+          <el-col v-if="userStore.hasMenuPath('/users')" :span="6">
+            <el-button class="quick-btn" @click="router.push('/users')">
               <el-icon><User /></el-icon><span>人员管理</span>
             </el-button>
           </el-col>
-          <el-col v-if="userStore.hasMenuPath('/tenant/role')" :span="6">
-            <el-button class="quick-btn" @click="router.push('/tenant/role')">
+          <el-col v-if="userStore.hasMenuPath('/roles')" :span="6">
+            <el-button class="quick-btn" @click="router.push('/roles')">
               <el-icon><Key /></el-icon><span>角色管理</span>
             </el-button>
           </el-col>
-          <el-col v-if="userStore.hasMenuPath('/tenant/department')" :span="6">
-            <el-button class="quick-btn" @click="router.push('/tenant/department')">
+          <el-col v-if="userStore.hasMenuPath('/departments')" :span="6">
+            <el-button class="quick-btn" @click="router.push('/departments')">
               <el-icon><Grid /></el-icon><span>部门管理</span>
             </el-button>
           </el-col>
-          <el-col v-if="userStore.hasMenuPath('/tenant/audit')" :span="6">
-            <el-button class="quick-btn" @click="router.push('/tenant/audit')">
+          <el-col v-if="userStore.hasMenuPath('/logs')" :span="6">
+            <el-button class="quick-btn" @click="router.push('/logs')">
               <el-icon><Tickets /></el-icon><span>操作日志</span>
             </el-button>
           </el-col>

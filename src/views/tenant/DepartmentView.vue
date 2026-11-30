@@ -4,14 +4,13 @@
  * 部门管理页
  * ------------------------------------------------------------
  * 对应接口：
- *   GET    /api/v1-web/tenant/departments           列表（分页）
+ *   GET    /api/v1-web/tenant/departments           完整部门树（v0.6.3 起不分页）
  *   POST   /api/v1-web/tenant/departments           新建
  *   PUT    /api/v1-web/tenant/departments/{id}      全量更新
  *   DELETE /api/v1-web/tenant/departments/{id}      删除
  *
- * 层级展示：后端返回扁平列表（每个部门带 parent_id），
- * 前端用 el-table 的 row-key + tree-props 自动渲染成树形表格。
- * 注意：树形表格要求一次性拿到全部数据，所以这里分页参数给了很大的 page_size。
+ * 层级展示：后端直接返回 children 嵌套树，前端不再建树；
+ * el-table 用 row-key + tree-props 渲染成树形表格。
  * ============================================================
  */
 import { ref, reactive, onMounted } from 'vue'
@@ -19,45 +18,15 @@ import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'elem
 import { Plus, Refresh } from '@element-plus/icons-vue'
 import { tenantApi } from '@/api'
 import { useUserStore } from '@/stores/user'
-import type { DepartmentOut, DepartmentInput, PageQuery } from '@/types'
+import type { DepartmentOut, DepartmentInput } from '@/types'
 
-/** 树形表格节点类型：在部门基础上加上 children */
-interface DepartmentNode extends DepartmentOut {
-  children?: DepartmentNode[]
-}
-
-/** v0.4.0：部门写操作需要 tenant:department:update 权限 */
+/** 部门写操作需要 tenant:department:update 权限 */
 const userStore = useUserStore()
 
 const loading = ref(false)
-const list = ref<DepartmentNode[]>([])
+/** v0.6.3：后端直接返回嵌套树（DepartmentOut 自带 children），前端不再建树 */
+const list = ref<DepartmentOut[]>([])
 const total = ref(0)
-/** 树形表格需要全量数据，用大页码一次取完 */
-const query = reactive<PageQuery>({ page: 1, page_size: 100 })
-
-/**
- * 把后端的扁平列表转成树形结构。
- * 后端给的是 [{id:'a',parent_id:null}, {id:'b',parent_id:'a'}]，
- * 表格要的是 [{id:'a',children:[{id:'b',...}]}]。
- */
-function buildTree(flat: DepartmentOut[]): DepartmentNode[] {
-  const map = new Map<string, DepartmentNode>()
-  // 第一步：每个部门先转成节点放进 Map
-  flat.forEach((item) => map.set(item.id, { ...item }))
-  const roots: DepartmentNode[] = []
-  // 第二步：按 parent_id 挂到父节点下，没有父节点的就是顶级部门
-  flat.forEach((item) => {
-    const node = map.get(item.id)!
-    if (item.parent_id && map.has(item.parent_id)) {
-      const parent = map.get(item.parent_id)!
-      if (!parent.children) parent.children = []
-      parent.children.push(node)
-    } else {
-      roots.push(node)
-    }
-  })
-  return roots
-}
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
@@ -76,9 +45,10 @@ const rules: FormRules = {
 async function loadList() {
   loading.value = true
   try {
-    const res = await tenantApi.listDepartments(query)
-    list.value = buildTree(res.items)
-    total.value = res.total
+    // v0.6.3：直接返回树数组，不再分页、不再有 items/total
+    const res = await tenantApi.listDepartments()
+    list.value = res
+    total.value = res.length
   } catch {
     // 统一错误处理
   } finally {

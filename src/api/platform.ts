@@ -167,14 +167,15 @@ export function listDictionaryItems(
 }
 
 /**
- * 按编码查询全部字典项（不分页，v0.6.2）
- * 返回该 code 下所有字典项，包含停用分类与停用项；
- * 业务表单应改用 authApi.getDictionaryOptions，只取启用选项。
+ * 按编码查询全部字典项（不分页，v0.6.3）。
+ * GET /api/v1-web/platform/dictionaries/by-code/items?code=xxx
+ * code 是可选查询参数：不传返回所有分类，传空字符串后端会 422（调用方先 trim）。
+ * 包含停用分类与停用项；业务表单应改用 authApi.getDictionaryOptions 只取启用项。
  */
-export function listDictionaryItemsByCode(code: string): Promise<DictionaryItemOut[]> {
-  return request.get(
-    `/api/v1-web/platform/dictionaries/by-code/${encodeURIComponent(code)}/items`
-  )
+export function listDictionaryItemsByCode(code?: string): Promise<DictionaryItemOut[]> {
+  return request.get('/api/v1-web/platform/dictionaries/by-code/items', {
+    params: code ? { code } : undefined
+  })
 }
 
 /** 新增字典项 */
