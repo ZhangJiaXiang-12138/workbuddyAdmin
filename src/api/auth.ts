@@ -5,7 +5,7 @@
  * 登录流程（新版必须两步）：
  *   1. resolve-tenant(公司全名) → 拿到 tenant_id
  *   2. login(username, password, 带 X-Tenant-ID) → 拿到 token
- *      平台入口的公司名固定为 "admin"，tenant_id 为 00001。
+ *      平台入口的公司名固定为 "admin"，tenant_id 为 1。
  *
  * 注意：后端已删除 /auth/tenants（一个账号切换多家公司）接口，
  * 登录会话绑定单一公司，跨公司必须重新登录。

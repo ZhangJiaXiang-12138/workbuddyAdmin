@@ -18,7 +18,7 @@ const profile = ref<TenantOut | null>(null)
 const permissionCount = ref(0)
 
 onMounted(async () => {
-  // 平台会话 tenant_id 是 00001，不属于任何公司，不拉租户接口
+  // 平台会话 tenant_id 是 1，不属于任何公司，不拉租户接口
   if (!userStore.tenantId || userStore.tenantId === PLATFORM_TENANT_ID) return
 
   // v0.6.1：菜单严格等于套餐，未分配公司信息就不要请求，

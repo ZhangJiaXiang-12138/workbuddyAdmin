@@ -8,7 +8,7 @@
  *    - Authorization: Bearer <token>   证明"我是谁"
  *    - X-Tenant-ID: <租户 ID>          证明"我在哪家公司"
  *    v0.4.0 关键点：登录接口本身也要带 X-Tenant-ID（先 resolve-tenant 拿 ID）。
- *    平台接口固定用平台 ID（00001），公司接口用登录返回的 tenant_id。
+ *    平台接口固定用平台 ID（1），公司接口用登录返回的 tenant_id。
  *
  * 2. 【响应拦截】成功时返回 data，失败时统一弹错误提示。
  *    后端错误格式：{"error":{"code","message","request_id"}}
@@ -28,8 +28,8 @@ export const STORAGE_KEYS = {
   TENANT_ID: 'hunadmin_tenant_id'
 } as const
 
-/** 平台固定租户 ID（后端约定：平台为 00001，公司从 00002 递增） */
-export const PLATFORM_TENANT_ID = '00001'
+/** 平台固定租户 ID（后端 PLATFORM_TENANT_ID = "1"，公司租户从 2 递增） */
+export const PLATFORM_TENANT_ID = '1'
 
 /**
  * 创建 axios 实例：baseURL 留空，请求走 Vite 代理转发到后端。

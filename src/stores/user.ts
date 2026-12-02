@@ -160,7 +160,7 @@ export const useUserStore = defineStore('user', () => {
 
   /** 拉取权限编码（平台账号不适用，直接清空） */
   async function fetchPermissions() {
-    // 平台账号或平台 ID（00001）都不能调租户接口，否则 403
+    // 平台账号或平台 ID（1）都不能调租户接口，否则 403
     if (
       isPlatformAdmin.value ||
       !tenantId.value ||
