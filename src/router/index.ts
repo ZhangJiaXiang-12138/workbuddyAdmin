@@ -125,6 +125,113 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/platform/PlatformLogView.vue'),
         meta: { title: '全系统操作日志', icon: 'Document', platformOnly: true }
       },
+      /* ---------- 文件管理（数据库 menu ID 84，audience=shared） ---------- */
+      {
+        path: 'files',
+        name: 'Files',
+        component: () => import('@/views/files/FileView.vue'),
+        meta: { title: '文件管理', icon: 'Folder' }
+      },
+      /* ---------- 流程审批 · 配置（数据库 menu ID 36~44） ---------- */
+      {
+        // 数据库 menu ID 39
+        path: 'bpm-categories',
+        name: 'BpmCategories',
+        component: () => import('@/views/bpm/CategoryView.vue'),
+        meta: { title: '流程分类', icon: 'Files', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 40
+        path: 'bpm-forms',
+        name: 'BpmForms',
+        component: () => import('@/views/bpm/FormView.vue'),
+        meta: { title: '流程表单', icon: 'Document', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 41
+        path: 'bpm-definitions',
+        name: 'BpmDefinitions',
+        component: () => import('@/views/bpm/DefinitionView.vue'),
+        meta: { title: '流程模板', icon: 'Operation', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 42
+        path: 'bpm-versions',
+        name: 'BpmVersions',
+        component: () => import('@/views/bpm/VersionView.vue'),
+        meta: { title: '流程版本', icon: 'CopyDocument', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 43
+        path: 'bpm-instances',
+        name: 'BpmInstances',
+        component: () => import('@/views/bpm/InstanceView.vue'),
+        meta: { title: '流程实例', icon: 'Tickets', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 44
+        path: 'bpm-incidents',
+        name: 'BpmIncidents',
+        component: () => import('@/views/bpm/IncidentView.vue'),
+        meta: { title: '流程异常', icon: 'Warning', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 37：流程设计器（需接收 definitionVersionId / formVersionId）
+        path: 'bpm-designer',
+        name: 'BpmDesigner',
+        component: () => import('@/views/bpm/DesignerView.vue'),
+        meta: { title: '流程设计器', icon: 'EditPen', tenantOnly: true }
+      },
+      /* ---------- 审批中心（数据库 menu ID 38~51） ---------- */
+      {
+        // 数据库 menu ID 45
+        path: 'approval-start',
+        name: 'ApprovalStart',
+        component: () => import('@/views/bpm/StartView.vue'),
+        meta: { title: '发起流程', icon: 'Plus', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 46
+        path: 'approval-drafts',
+        name: 'ApprovalDrafts',
+        component: () => import('@/views/bpm/DraftView.vue'),
+        meta: { title: '申请草稿', icon: 'Edit', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 47
+        path: 'approval-mine',
+        name: 'ApprovalMine',
+        component: () => import('@/views/bpm/MineView.vue'),
+        meta: { title: '我的流程', icon: 'UserFilled', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 48
+        path: 'approval-todo',
+        name: 'ApprovalTodo',
+        component: () => import('@/views/bpm/TodoView.vue'),
+        meta: { title: '待办任务', icon: 'Bell', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 49
+        path: 'approval-done',
+        name: 'ApprovalDone',
+        component: () => import('@/views/bpm/DoneView.vue'),
+        meta: { title: '已办任务', icon: 'CircleCheck', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 50
+        path: 'approval-cc',
+        name: 'ApprovalCc',
+        component: () => import('@/views/bpm/CcView.vue'),
+        meta: { title: '抄送我的', icon: 'Message', tenantOnly: true }
+      },
+      {
+        // 数据库 menu ID 51
+        path: 'approval-notices',
+        name: 'ApprovalNotices',
+        component: () => import('@/views/bpm/NoticeView.vue'),
+        meta: { title: '审批通知', icon: 'Notification', tenantOnly: true }
+      },
       /* ---------- 账户设置 ---------- */
       {
         path: 'profile',
